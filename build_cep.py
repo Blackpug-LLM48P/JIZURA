@@ -71,7 +71,7 @@ with zipfile.ZipFile(zp, 'w', zipfile.ZIP_DEFLATED) as z:
         name = os.path.basename(f)
         if english:
             if name == 'README_CEP.md':
-                z.writestr(os.path.join(package_name, name), 'JIZURA English CEP panel\n\nExtract this ZIP and run install_win.bat or install_mac.command. Restart After Effects and open Window > Extensions > JIZURA English. It can coexist with the Japanese panel.\n')
+                z.writestr(os.path.join(package_name, name), 'JIZURA English CEP panel\n\nExtract this ZIP and run install_win.bat or install_mac.command. Restart After Effects and open Window > Extensions > JIZURA English. It can coexist with the Japanese panel. Before signing, set JIZURA_CERT_PASS to your certificate password.\n')
                 continue
             if name in ('install_win.bat', 'install_mac.command', 'sign_zxp_win.bat', 'sign_zxp_mac.sh'):
                 content = open(f, encoding='utf-8').read().replace('com.852wa.jizura', extension_id).replace('> JIZURA.', '> JIZURA English.')

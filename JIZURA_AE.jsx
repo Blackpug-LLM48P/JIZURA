@@ -31,7 +31,81 @@ function jzLum(h) { var c = jzHex(h); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0
 function jzParseJSON(s) {
     s = String(s).replace(/^\uFEFF/, '');
     if (typeof JSON !== 'undefined' && JSON.parse) return JSON.parse(s);
-    return eval('(' + s + ')');
+    // ExtendScript hosts without native JSON must still treat plan files as data.
+    var at = 0;
+    var scalar = /-?(?:0|[1-9][0-9]*)(?:\.[0-9]+)?(?:[eE][+-]?[0-9]+)?|true|false|null/g;
+    function invalid() { throw new Error('Invalid JSON at character ' + at); }
+    function spaces() {
+        while (at < s.length && /[ \t\n\r]/.test(s.charAt(at))) at++;
+    }
+    function stringValue() {
+        var start = ++at, parts = [], c, hex, escapes = { '"':'"', '\\':'\\', '/':'/', b:'\b', f:'\f', n:'\n', r:'\r', t:'\t' };
+        while (at < s.length) {
+            c = s.charAt(at++);
+            if (c === '"') {
+                parts.push(s.substring(start, at - 1));
+                return parts.join('');
+            }
+            if (c.charCodeAt(0) < 32) invalid();
+            if (c !== '\\') continue;
+            parts.push(s.substring(start, at - 1));
+            c = s.charAt(at++);
+            if (c === 'u') {
+                hex = s.substr(at, 4);
+                if (!/^[0-9a-fA-F]{4}$/.test(hex)) invalid();
+                parts.push(String.fromCharCode(parseInt(hex, 16)));
+                at += 4;
+            } else {
+                if (!Object.prototype.hasOwnProperty.call(escapes, c)) invalid();
+                parts.push(escapes[c]);
+            }
+            start = at;
+        }
+        invalid();
+    }
+    function value() {
+        spaces();
+        var c = s.charAt(at), result, end, key, token;
+        if (c === '"') return stringValue();
+        if (c === '{' || c === '[') {
+            var object = c === '{';
+            result = object ? {} : [];
+            end = object ? '}' : ']';
+            at++;
+            spaces();
+            if (s.charAt(at) === end) { at++; return result; }
+            while (true) {
+                if (object) {
+                    if (s.charAt(at) !== '"') invalid();
+                    key = stringValue();
+                    // ES3 has no portable way to define this as an ordinary own property.
+                    if (key === '__proto__') invalid();
+                    spaces();
+                    if (s.charAt(at++) !== ':') invalid();
+                    result[key] = value();
+                } else {
+                    result.push(value());
+                }
+                spaces();
+                c = s.charAt(at++);
+                if (c === end) return result;
+                if (c !== ',') invalid();
+                spaces();
+            }
+        }
+        scalar.lastIndex = at;
+        token = scalar.exec(s);
+        if (!token || token.index !== at) invalid();
+        at += token[0].length;
+        if (token[0] === 'true') return true;
+        if (token[0] === 'false') return false;
+        if (token[0] === 'null') return null;
+        return Number(token[0]);
+    }
+    var parsed = value();
+    spaces();
+    if (at !== s.length) invalid();
+    return parsed;
 }
 function jzChars(s) {
     var out = [], i = 0; s = String(s);

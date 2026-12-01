@@ -36,7 +36,7 @@
 ## 配布用の .zxp を作る（配布する人向け）
 
 1. Adobe の署名ツール **ZXPSignCmd** を入手します（GitHub の Adobe-CEP / CEP-Resources にあります）。このフォルダに置くか、PATH を通します。
-2. `sign_zxp_mac.sh`（Mac）または `sign_zxp_win.bat`（Windows）を実行すると、自己署名の証明書を作って `JIZURA.zxp` を作ります。パスワードは環境変数 `JIZURA_CERT_PASS` で指定できます。
+2. `sign_zxp_mac.sh`（Mac）または `sign_zxp_win.bat`（Windows）を実行すると、自己署名の証明書を作って `JIZURA.zxp` を作ります。実行前に証明書のパスワードを環境変数 `JIZURA_CERT_PASS` で指定してください。既存の証明書は、その証明書を作成したときのパスワードを使います。
 3. 受け取った人は、aescripts の「ZXP Installer」などで `JIZURA.zxp` をインストールします。この場合、PlayerDebugMode の設定は不要です。
 
 ## うまく動かないとき

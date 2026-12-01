@@ -4,9 +4,10 @@
 set -e
 cd "$(dirname "$0")"
 Z=./ZXPSignCmd; [ -x "$Z" ] || Z=ZXPSignCmd
-PASS="${JIZURA_CERT_PASS:-change-this-password}"
-[ -f jizura_cert.p12 ] || "$Z" -selfSignedCert JP Tokyo hakoniwa JIZURA "$PASS" jizura_cert.p12
+: "${JIZURA_CERT_PASS:?Set JIZURA_CERT_PASS before signing}"
+umask 077
+[ -f jizura_cert.p12 ] || "$Z" -selfSignedCert JP Tokyo hakoniwa JIZURA "$JIZURA_CERT_PASS" jizura_cert.p12
 rm -f JIZURA.zxp
-"$Z" -sign com.852wa.jizura JIZURA.zxp jizura_cert.p12 "$PASS" -tsa http://timestamp.digicert.com
+"$Z" -sign com.852wa.jizura JIZURA.zxp jizura_cert.p12 "$JIZURA_CERT_PASS" -tsa http://timestamp.digicert.com
 "$Z" -verify JIZURA.zxp
 echo "JIZURA.zxp ready"

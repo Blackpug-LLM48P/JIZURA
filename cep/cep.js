@@ -62,9 +62,15 @@ async function buildInAE() {
     await new Promise(r => setTimeout(r, 30));              // let the status paint before AE blocks
     let r;
     if (fs && os && pathM) {
-      const p = pathM.join(os.tmpdir(), 'jizura_plan_' + Date.now() + '.json');
-      fs.writeFileSync(p, txt, 'utf8');
-      r = parse(await ev('JZCEP.buildFromFile(' + JSON.stringify(p) + ',' + aid + ')'));
+      const directory = fs.mkdtempSync(pathM.join(os.tmpdir(), 'jizura-plan-'));
+      const p = pathM.join(directory, 'plan.json');
+      try {
+        fs.writeFileSync(p, txt, { encoding: 'utf8', flag: 'wx', mode: 0o600 });
+        r = parse(await ev('JZCEP.buildFromFile(' + JSON.stringify(p) + ',' + aid + ')'));
+      } finally {
+        try { fs.unlinkSync(p); } catch (e) { if (e.code !== 'ENOENT') throw e; }
+        fs.rmdirSync(directory);
+      }
     } else {
       r = parse(await ev('JZCEP.buildFromString(' + JSON.stringify(encodeURIComponent(txt)) + ',' + aid + ')'));
     }
